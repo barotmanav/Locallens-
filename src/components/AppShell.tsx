@@ -1,5 +1,4 @@
-// src/components/AppShell.tsx
-// Responsive mobile (390px) & desktop (1280px) navigation shell matching Stitch Design System.
+
 
 import React, { useEffect, useState } from 'react';
 import type { AppView, CityInfo, HealthStatus, UserProfile } from '../types/locallens';
@@ -93,11 +92,10 @@ const AppShell: React.FC<AppShellProps> = ({
                   key={item.view}
                   type="button"
                   onClick={() => onNavigate(item.view)}
-                  className={`px-gutter-md py-gutter-xs rounded-full font-label text-label-sm border transition-colors cursor-pointer ${
-                    active
+                  className={`px-gutter-md py-gutter-xs rounded-full font-label text-label-sm border transition-colors cursor-pointer ${active
                       ? 'bg-light-primary text-light-on-primary border-ink-dark'
                       : 'bg-light-surface-container-low text-light-on-surface border-light-outline-variant hover:bg-light-surface-container-high'
-                  }`}
+                    }`}
                 >
                   {item.label}
                 </button>
@@ -170,9 +168,8 @@ const AppShell: React.FC<AppShellProps> = ({
               key={tab.view}
               type="button"
               onClick={() => onNavigate(tab.view)}
-              className={`flex flex-col items-center gap-0.5 py-1 font-label text-[11px] cursor-pointer ${
-                active ? 'text-light-primary font-bold' : 'text-light-on-surface-variant'
-              }`}
+              className={`flex flex-col items-center gap-0.5 py-1 font-label text-[11px] cursor-pointer ${active ? 'text-light-primary font-bold' : 'text-light-on-surface-variant'
+                }`}
             >
               <span
                 className="material-symbols-outlined text-headline-md"
