@@ -12,6 +12,36 @@ interface LocalIntelligenceMapProps {
 const ROUTE_MAP_IMAGE_URL =
   'https://lh3.googleusercontent.com/aida/ALJJyrCn_SA_yn4RZ9CZoUbzLlIiJ6EkFHIWNHCwDpLs-tby4qAjwrMTJm8LPY1qaGUjZ4P9XCma9fTxn9OWcH5ixahcEspWpvuLy1crV_LYTcPuuf1_bEKrOQdMka3NX-Egg0k-jgs1pGp7xCzi8UoVvECfJ-e5qNKYolPV1zjrjJMPexg90f8CkVAprIDpriI2nH6yE5BWCSteFchncTrHKEqKqpmSGf3PR922d6rF8Zis2QYa_SLt8F1q6YQTY7qCVhoaJmYYpACPmtA';
 
+interface RouteCoords {
+  startX: number;
+  startY: number;
+  ctrlX: number;
+  ctrlY: number;
+  endX: number;
+  endY: number;
+  panX: number;
+  panY: number;
+  scale: number;
+}
+
+function getRouteCoords(fare: FareBenchmark | null, cityId: string): RouteCoords {
+  const seedStr = `${cityId}:${fare?.id || 'default'}`;
+  let hash = 0;
+  for (let i = 0; i < seedStr.length; i++) {
+    hash = (hash * 31 + seedStr.charCodeAt(i)) >>> 0;
+  }
+  const startX = 48 + (hash % 45);
+  const startY = 125 + ((hash >> 3) % 55);
+  const endX = 255 + ((hash >> 6) % 95);
+  const endY = 42 + ((hash >> 9) % 75);
+  const ctrlX = Math.round((startX + endX) / 2) + (((hash >> 12) % 40) - 20);
+  const ctrlY = Math.round((startY + endY) / 2) - 28;
+  const panX = ((hash % 7) - 3) * 2.2;
+  const panY = (((hash >> 4) % 7) - 3) * 1.8;
+  const scale = 1.06 + ((hash >> 8) % 4) * 0.025;
+  return { startX, startY, ctrlX, ctrlY, endX, endY, panX, panY, scale };
+}
+
 const LocalIntelligenceMap: React.FC<LocalIntelligenceMapProps> = ({ city, onNavigate }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [fares, setFares] = useState<FareBenchmark[]>([]);
@@ -44,6 +74,9 @@ const LocalIntelligenceMap: React.FC<LocalIntelligenceMapProps> = ({ city, onNav
       return { icon: 'local_hospital', color: 'text-light-tertiary' };
     return { icon: 'storefront', color: 'text-light-secondary' };
   };
+
+  const coords = getRouteCoords(selectedFare, city.id);
+  const routePath = `M ${coords.startX} ${coords.startY} Q ${coords.ctrlX} ${coords.ctrlY} ${coords.endX} ${coords.endY}`;
 
   return (
     <div className="flex-1 flex flex-col gap-gutter-md">
@@ -125,28 +158,105 @@ const LocalIntelligenceMap: React.FC<LocalIntelligenceMapProps> = ({ city, onNav
 
       {/* Route Map + Fare Card + Nearby Services */}
       <main className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-start">
-        {/* Illustrated Route Map */}
+        {/* Illustrated Route Map with Animated Route & Moving Node */}
         <section aria-label="Route map" className="md:col-span-7 flex flex-col gap-gutter-sm">
           <div className="relative rounded-md overflow-hidden border-2 border-ink-dark shadow-md bg-brand-sandstone">
-            {!mapImgFailed ? (
-              <img
-                src={ROUTE_MAP_IMAGE_URL}
-                onError={() => setMapImgFailed(true)}
-                alt={`Illustrated route map in ${city.name}`}
-                className="w-full h-56 md:h-80 object-cover"
-              />
-            ) : (
-              <div className="w-full h-56 md:h-80 bg-brand-sandstone flex flex-col items-center justify-center p-gutter-md text-center">
-                <span className="material-symbols-outlined text-display-lg-mobile text-light-primary">
-                  alt_route
+            <div className="relative w-full h-56 md:h-80 overflow-hidden">
+              {!mapImgFailed ? (
+                <img
+                  src={ROUTE_MAP_IMAGE_URL}
+                  onError={() => setMapImgFailed(true)}
+                  alt={`Illustrated route map in ${city.name}`}
+                  style={{
+                    transform: `scale(${coords.scale}) translate(${coords.panX}%, ${coords.panY}%)`,
+                  }}
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out"
+                />
+              ) : (
+                <div className="w-full h-full bg-brand-sandstone flex flex-col items-center justify-center p-gutter-md text-center">
+                  <span className="material-symbols-outlined text-display-lg-mobile text-light-primary">
+                    alt_route
+                  </span>
+                </div>
+              )}
+
+              {/* Animated SVG Route Overlay (updates & glides on every route/city change) */}
+              <svg
+                key={`${city.id}-${selectedFare?.id || 'none'}`}
+                viewBox="0 0 400 220"
+                preserveAspectRatio="none"
+                className="absolute inset-0 w-full h-full pointer-events-none"
+              >
+                {/* Soft dark backing path for contrast */}
+                <path
+                  d={routePath}
+                  fill="none"
+                  stroke="#0F172A"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  strokeOpacity="0.35"
+                />
+                {/* Animated dashed route line */}
+                <path
+                  d={routePath}
+                  fill="none"
+                  stroke="#005C55"
+                  strokeWidth="3.5"
+                  strokeDasharray="8 6"
+                  strokeLinecap="round"
+                >
+                  <animate
+                    attributeName="stroke-dashoffset"
+                    from="28"
+                    to="0"
+                    dur="1.2s"
+                    repeatCount="indefinite"
+                  />
+                </path>
+
+                {/* Moving Auto/Traveller Node gliding along the route */}
+                {selectedFare && (
+                  <g>
+                    <circle r="9" fill="#D97706" fillOpacity="0.28">
+                      <animateMotion dur="3.4s" repeatCount="indefinite" path={routePath} />
+                    </circle>
+                    <circle r="5.5" fill="#D97706" stroke="#0F172A" strokeWidth="2">
+                      <animateMotion dur="3.4s" repeatCount="indefinite" path={routePath} />
+                    </circle>
+                  </g>
+                )}
+
+                {/* Origin Node */}
+                <g
+                  style={{
+                    transform: `translate(${coords.startX}px, ${coords.startY}px)`,
+                    transition: 'transform 600ms ease-out',
+                  }}
+                >
+                  <circle r="11" fill="#005C55" fillOpacity="0.25" />
+                  <circle r="6" fill="#005C55" stroke="#FFFFFF" strokeWidth="2" />
+                </g>
+
+                {/* Destination Node */}
+                <g
+                  style={{
+                    transform: `translate(${coords.endX}px, ${coords.endY}px)`,
+                    transition: 'transform 600ms ease-out',
+                  }}
+                >
+                  <circle r="12" fill="#A50710" fillOpacity="0.22" />
+                  <circle r="6.5" fill="#A50710" stroke="#FFFFFF" strokeWidth="2" />
+                </g>
+              </svg>
+
+              {/* Top-left live city & route pill */}
+              <div className="absolute top-3 left-3 px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest/95 border border-ink-dark shadow-sm flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-light-primary animate-pulse" />
+                <span className="font-label text-[11px] text-ink-dark">
+                  {city.name} · {selectedFare ? `${selectedFare.from_place} → ${selectedFare.to_place}` : 'Select Route'}
                 </span>
-                <p className="font-title text-title-md text-ink-dark mt-2">
-                  {selectedFare
-                    ? `${selectedFare.from_place} → ${selectedFare.to_place}`
-                    : `${city.name} Local Route`}
-                </p>
               </div>
-            )}
+            </div>
             <div className="p-gutter-sm bg-light-surface-container-lowest border-t-2 border-ink-dark flex flex-wrap items-center justify-between gap-gutter-xs">
               <span className="font-label text-label-sm text-ink-dark">
                 {selectedFare
