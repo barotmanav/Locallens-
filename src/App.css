@@ -1,0 +1,22 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #F6ECE6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.app-root {
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  background: radial-gradient(circle at top, #FFF8F5 0%, #EAE1DA 100%);
+}
