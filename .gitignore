@@ -1,0 +1,11 @@
+node_modules/
+dist/
+__pycache__/
+backend/__pycache__/
+backend/routers/__pycache__/
+*.db
+*.db-wal
+*.db-shm
+*.pyc
+.env
+.env.local
