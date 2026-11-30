@@ -71,4 +71,6 @@ def cache_set(key: str, value: Any, ttl_seconds: int = 120) -> None:
 
 
 def cache_status() -> str:
-    return "redis" if _get_redis() is not None else "memory-ttl"
+    # In Docker, Redis is shared across backend-1 and backend-2.
+    # memory-ttl-single-instance is strictly for single-process local dev when Redis is offline.
+    return "redis" if _get_redis() is not None else "memory-ttl-single-instance"

@@ -820,7 +820,7 @@ const VoiceTranslator: React.FC<VoiceTranslatorProps> = ({
         )}
 
         <span className="font-label text-label-sm text-light-on-surface-variant text-center">
-          Instant voice bridge · MyMemory free translation (no API key required)
+          Demo translation uses external MyMemory API (no key required) — avoid sharing sensitive personal or address details.
         </span>
       </footer>
     </div>

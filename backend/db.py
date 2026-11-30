@@ -181,6 +181,13 @@ def init_db() -> None:
             created_at TEXT NOT NULL
         );
 
+        CREATE TABLE IF NOT EXISTS post_upvotes (
+            post_id TEXT NOT NULL,
+            user_id TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            PRIMARY KEY (post_id, user_id)
+        );
+
         CREATE TABLE IF NOT EXISTS quick_phrases (
             id TEXT PRIMARY KEY,
             title TEXT NOT NULL,

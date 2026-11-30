@@ -159,6 +159,15 @@ All characters are SVG-based with exact pixel-sampled Indian skin tones and outf
 
 ---
 
+## Architecture Trade-offs & Production Path
+
+- **Database (SQLite WAL → PostgreSQL):** For zero-secret hackathon portability, `backend-1` and `backend-2` share a SQLite volume in WAL mode (`PRAGMA journal_mode=WAL;`, `busy_timeout=15000`). For high-concurrency production writes across multiple containers, swap the connection layer to PostgreSQL (`DATABASE_URL`).
+- **Distributed Cache (Redis + Local Fallback):** In Docker (`docker-compose.yml`), `backend-1` and `backend-2` depend on `redis:7-alpine` as a shared distributed cache. The in-memory TTL store (`memory-ttl-single-instance`) is only a single-process local dev fallback when Redis is offline.
+- **External Translation Privacy:** Without `CLOUD_TRANSLATE_KEY`, demo translations use the public MyMemory free-tier API, and the UI warns travellers not to enter sensitive personal details. Configuring `CLOUD_TRANSLATE_KEY` routes requests through a private cloud endpoint.
+- **Security Controls:** `JWT_SECRET` is read from the environment (or generated randomly per runtime volume if unset—never hardcoded), CORS restricts origins/methods/headers without wildcard credentials, SQL queries are parameterized, and `post_upvotes` enforces one upvote per user per post.
+
+---
+
 ## Hackathon Submission
 
 - **GitHub**: Public repository ✅

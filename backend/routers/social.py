@@ -293,6 +293,16 @@ def upvote_community_post(post_id: str, user: dict = Depends(get_current_user)):
     if not row:
         conn.close()
         raise HTTPException(status_code=404, detail="Post not found.")
+
+    now = datetime.now(timezone.utc).isoformat()
+    cur = conn.execute(
+        "INSERT OR IGNORE INTO post_upvotes (post_id, user_id, created_at) VALUES (?,?,?)",
+        (post_id, user["id"], now),
+    )
+    if cur.rowcount == 0:
+        conn.close()
+        raise HTTPException(status_code=409, detail="You have already upvoted this post.")
+
     conn.execute("UPDATE community_posts SET upvotes = upvotes + 1 WHERE id = ?", (post_id,))
     conn.commit()
     updated = conn.execute("SELECT * FROM community_posts WHERE id = ?", (post_id,)).fetchone()

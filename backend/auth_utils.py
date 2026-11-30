@@ -10,14 +10,35 @@ import time
 from typing import Optional
 
 from fastapi import Depends, Header, HTTPException
-from db import get_db
+from db import DB_PATH, get_db
 
 try:
     import jwt  # type: ignore
 except ImportError:
     jwt = None  # type: ignore
 
-JWT_SECRET = os.environ.get("JWT_SECRET", "locallens-zero-secret-dev-key")
+
+def _resolve_jwt_secret() -> str:
+    env_secret = os.environ.get("JWT_SECRET")
+    if env_secret and env_secret.strip():
+        return env_secret.strip()
+    # Zero-secret hackathon boot: generate a random per-volume secret instead of hardcoding one.
+    secret_file = os.path.join(os.path.dirname(os.path.abspath(DB_PATH)), ".runtime_jwt_secret")
+    try:
+        if os.path.exists(secret_file):
+            with open(secret_file, "r", encoding="utf-8") as f:
+                saved = f.read().strip()
+                if saved:
+                    return saved
+        generated = secrets.token_urlsafe(32)
+        with open(secret_file, "w", encoding="utf-8") as f:
+            f.write(generated)
+        return generated
+    except OSError:
+        return secrets.token_urlsafe(32)
+
+
+JWT_SECRET = _resolve_jwt_secret()
 JWT_ALGO = "HS256"
 TOKEN_TTL_SECONDS = 7 * 24 * 3600
 

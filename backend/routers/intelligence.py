@@ -105,7 +105,6 @@ def ask_assistant(req: AssistantRequest, user: Optional[dict] = Depends(get_opti
     q = req.question.lower()
     conn = get_db()
 
-    # Check fare benchmarks in SQLite
     fares = conn.execute(
         "SELECT * FROM fare_benchmarks WHERE LOWER(city_id) = LOWER(?)",
         (req.city_id,),
@@ -114,52 +113,80 @@ def ask_assistant(req: AssistantRequest, user: Optional[dict] = Depends(get_opti
         "SELECT * FROM nearby_essentials WHERE LOWER(city_id) = LOWER(?)",
         (req.city_id,),
     ).fetchall()
+    alerts = conn.execute(
+        "SELECT * FROM price_alerts WHERE LOWER(city_id) = LOWER(?) ORDER BY created_at DESC",
+        (req.city_id,),
+    ).fetchall()
     conn.close()
 
-    # Grounded response matching
-    if any(w in q for w in ["university", "college", "station", "auto", "fare", "kitna", "metro", "kothrud", "temple", "dadar", "indiranagar"]):
-        matched = fares[0] if fares else None
-        for f in fares:
-            if f["to_place"].lower().split()[0] in q or f["from_place"].lower().split()[0] in q:
-                matched = f
-                break
-        if matched:
-            metro_text = f" · Metro: ₹{matched['metro_fare']} ({matched['duration_min'] + 5} min)." if matched["metro_fare"] else "."
+    # 1. VERIFIED INFORMATION: Require an actual route/landmark match (never blindly fall back to fares[0])
+    city_lower = req.city_id.lower()
+    matched_fare = None
+    for f in fares:
+        to_tokens = [t for t in f["to_place"].lower().split() if len(t) > 2 and t not in ("gate", "stand", "road", city_lower)]
+        from_tokens = [t for t in f["from_place"].lower().split() if len(t) > 2 and t not in ("station", "gate", city_lower)]
+        if any(t in q for t in to_tokens) or any(t in q for t in from_tokens):
+            matched_fare = f
+            break
+
+    if matched_fare:
+        metro_text = (
+            f" · Metro: ₹{matched_fare['metro_fare']} ({matched_fare['duration_min'] + 5} min)."
+            if matched_fare["metro_fare"]
+            else "."
+        )
+        return _log_assistant(user, req.city_id, req.question, {
+            "answer_title": f"Auto: ₹{matched_fare['fare_min']}–₹{matched_fare['fare_max']} ({matched_fare['duration_min']} min){metro_text}",
+            "detail": f"Verified Route ({matched_fare['source_type']}): {matched_fare['from_place']} → {matched_fare['to_place']} (~{matched_fare['distance_km']} km).",
+            "badge": "Verified Information",
+            "suggested_route_id": matched_fare["id"],
+            "actions": ["map", "voice"],
+        })
+
+    # 2. COMMUNITY-REPORTED INFORMATION: Match against price_alerts observations
+    for a in alerts:
+        item_tokens = [
+            t for t in a["route_or_item"].lower().replace("→", " ").split()
+            if len(t) > 3 and t not in ("station", "gate", "stand", "road", city_lower)
+        ]
+        if any(t in q for t in item_tokens) or (a["category"].lower() in q and a["category"].lower() != "auto"):
+            badge = "Verified Information" if a["status"] == "Verified" else "Community-Reported"
             return _log_assistant(user, req.city_id, req.question, {
-                "answer_title": f"Auto: ₹{matched['fare_min']}–₹{matched['fare_max']} ({matched['duration_min']} min){metro_text}",
-                "detail": f"Route: {matched['from_place']} → {matched['to_place']} (~{matched['distance_km']} km). Tip: Ask the driver for meter rate near Gate 1.",
-                "badge": "City-Wise Benchmark",
-                "suggested_route_id": matched["id"],
-                "actions": ["map", "voice"],
+                "answer_title": f"{a['route_or_item']} · Quoted ₹{a['quoted_amount']} (Benchmark: {a['benchmark_range']})",
+                "detail": f"Status: {a['status']} ({a['confirmations']} confirmations). {a['notes']}",
+                "badge": badge,
+                "actions": ["alerts", "voice"],
             })
 
+    # 3. STATIC DEMONSTRATION DATA: Nearby essentials & sample market rates
     if any(w in q for w in ["medical", "pharmacy", "hospital", "doctor", "atm", "bank", "market"]):
         matched_ess = [
             dict(e)
             for e in essentials
-            if e["category"].lower() in q or any(k in q for k in ["medical", "pharmacy"]) and e["category"] in ("Pharmacy", "Hospital")
+            if e["category"].lower() in q or (any(k in q for k in ["medical", "pharmacy"]) and e["category"] in ("Pharmacy", "Hospital"))
         ]
-        if not matched_ess:
-            matched_ess = [dict(e) for e in essentials[:2]]
-        top = matched_ess[0]
-        return _log_assistant(user, req.city_id, req.question, {
-            "answer_title": f"{top['name']} ({top['category']}) · {top['distance_label']} away",
-            "detail": f"Located at {top['area']}. Reported hours: {top['hours_note']}. Verify locally if urgent.",
-            "badge": "Nearby Essential",
-            "actions": ["map", "voice"],
-        })
+        if matched_ess:
+            top = matched_ess[0]
+            return _log_assistant(user, req.city_id, req.question, {
+                "answer_title": f"{top['name']} ({top['category']}) · {top['distance_label']} away",
+                "detail": f"Sample demo directory at {top['area']} (Hours: {top['hours_note']}). Verify locally if urgent.",
+                "badge": "Static Demo Data",
+                "actions": ["map", "voice"],
+            })
 
-    if any(w in q for w in ["mango", "tomato", "vegetable", "fruit", "price", "sabzi", "water"]):
+    if any(w in q for w in ["mango", "tomato", "vegetable", "fruit", "sabzi", "water"]):
         return _log_assistant(user, req.city_id, req.question, {
-            "answer_title": "Mandai Market Benchmark: Tomatoes ₹35–₹45/kg · Alphonso Mango ₹450–₹650/doz",
-            "detail": "Prices vary by morning mandi supply and grade. Check the Price Alerts tab for recent local quotes.",
-            "badge": "Market Observation",
+            "answer_title": "Sample Market Benchmark: Tomatoes ₹35–₹45/kg · Alphonso Mango ₹450–₹650/doz",
+            "detail": "Static demonstration data for reference only. Check Price Alerts for live community reports.",
+            "badge": "Static Demo Data",
             "actions": ["alerts", "voice"],
         })
 
+    # 4. INFORMATION CURRENTLY UNAVAILABLE: Honest response instead of misleading fallback
+    available_routes = ", ".join(f"{f['from_place']} → {f['to_place']}" for f in fares[:3]) or "none seeded"
     return _log_assistant(user, req.city_id, req.question, {
-        "answer_title": "Ask about auto fares, metro routes, nearby ATMs/medical stores, or market prices.",
-        "detail": f"Currently showing grounded local data for {req.city_id.title()}. You can also switch to Voice Bridge to speak directly with a local.",
-        "badge": "Safe Demo Mode",
+        "answer_title": f"Information currently unavailable for that specific query in {req.city_id.title()}.",
+        "detail": f"Available verified routes in {req.city_id.title()}: {available_routes}. Use Voice Bridge to ask a local directly.",
+        "badge": "Information Unavailable",
         "actions": ["map", "voice"],
     })
