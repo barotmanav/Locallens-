@@ -7,10 +7,14 @@ interface ComicIntroProps {
 }
 
 const STITCH_SCENE_IMAGES = {
-  scene1: '/images/scene1.jpg',
-  scene2: '/images/scene2.jpg',
-  scene3: '/images/scene3.jpg',
-  scene4: '/images/scene4.jpg',
+  scene1:
+    'https://lh3.googleusercontent.com/aida/ALJJyrBZUIe5GfwFaHMXCfa8Wjp6DMZqLy54j31MMUNvzeM6_ptx2E13wItuZ9Ia17KecwD6w70B5CqyKu6KTb5f8aoo-U-fCxyQ4vneC5fAlY5SftLXcNAYxrThfsGTRzRytcsk8bB16dwuHx0UgiKAq-Qk8aMCQ6L4pqlv0tg0b5yA7fRRQnlCXCedNwkY_6kXA6I158t1CC4tscLO7tulYPhkXIKQr-x-PAq5iw2ETjVPvSC4-XgcKd4ZfLqKj9JlyTSPTeJfeBkBzc5Iuw',
+  scene2:
+    'https://lh3.googleusercontent.com/aida/ALJJyrDkpf_HP9xKeL6EvAP427vKvTNxi9rruv7_7clJQFSRYMHZLhKC4KClo76cCe7b5b3fLNYJAznJmCt_7kyNAxLkYB_JPx_ltUVDa7is_m1uqb2QV5Lsb4MbpuP_dt1GhWIswxbzqXyYuMm1iYZmEf8ffi9ZXMSDbNmsN-uoSAYl3ahJezYNZBJyeG7O0W4cTswZGjXCAEspyWxR77ZMtP3qlTNc5mN-7FT5oz7cQWmEiX2ZhJZLvclNpcsFVPXLGP6y_cMWw7giSnhbh5bYZg',
+  scene3:
+    'https://lh3.googleusercontent.com/aida/ALJJyrDaE3NgpPRraxRV1A25MMFehch8PXHed7oGPwUdkLIRtjEne4HMTqp3_l8nhNYWViErB_XY7LXf5AP86gRW3L_SrcKQ4ubNP-VoJbJhvbbdwDAYuAna-aYp1j02xmCL80kGL2TYiIDlqpwS_OftYLsEQASOPzp0xA6j8E0V_aA3RNmgbOQ_mOY3wvZ6_Hh39n_B2W2kPfWvjgZgmbsMt-RE2P23aRlDsR-Kab6LdzVfmkUYtBaBZ4YEfWdR-P07SBNqql7xfr1CfboZLj0',
+  scene4:
+    'https://lh3.googleusercontent.com/aida/ALJJyrAQ1U0YgfD3fOUYPX2ahz-gpTfGxQEokmYFhd0uypz46eQzOP2AMVJtDwZszXlCg01YJUjWftOEsvt_1FxjObj_1K_3jZmimBBGZJ6r-LO8Ci9-uP-1X0vXZBgDa5pDsAg5QVV1dpBbke7DYt-N-Ag1lAbUL1_BQgWyflGHnz_9b95d2EgV2qlySQTgcgH5OHH9R42kTwaYTokDTyIxjJUpo9DwpKmiludaZreZhuoa3XGESSAhJQVwfuMybi9mo4lW654sUTM',
 };
 
 const TypewriterText: React.FC<{ text: string; speed?: number; delay?: number }> = ({
