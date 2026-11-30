@@ -9,3 +9,4 @@ backend/routers/__pycache__/
 *.pyc
 .env
 .env.local
+.runtime_jwt_secret
