@@ -9,8 +9,7 @@ interface LocalIntelligenceMapProps {
   onNavigate: (view: AppView) => void;
 }
 
-const ROUTE_MAP_IMAGE_URL =
-  'https://lh3.googleusercontent.com/aida/ALJJyrCn_SA_yn4RZ9CZoUbzLlIiJ6EkFHIWNHCwDpLs-tby4qAjwrMTJm8LPY1qaGUjZ4P9XCma9fTxn9OWcH5ixahcEspWpvuLy1crV_LYTcPuuf1_bEKrOQdMka3NX-Egg0k-jgs1pGp7xCzi8UoVvECfJ-e5qNKYolPV1zjrjJMPexg90f8CkVAprIDpriI2nH6yE5BWCSteFchncTrHKEqKqpmSGf3PR922d6rF8Zis2QYa_SLt8F1q6YQTY7qCVhoaJmYYpACPmtA';
+const ROUTE_MAP_IMAGE_URL = '/images/map.jpg';
 
 interface RouteCoords {
   startX: number;

@@ -27,8 +27,7 @@ interface VoiceTranslatorProps {
   embedded?: boolean;
 }
 
-const AARAV_AVATAR_URL =
-  'https://lh3.googleusercontent.com/aida/ALJJyrBT6-gibMuNg8h4TDhrQFLktDXzSlEBf9hQQ6l165MwY7-vnHgG0Vmst5a9lHaoQrxgnqwK3vL3m09ZqgE2pDw3WRsXoeyF4gdhhuT-oNNa3UnhFOp7xgNlSjQmbXpv-X63cfkeurv9pl_DKU3r9L2ODJO-6FFo08GHiIkevosivR_ULf5WWqeF_mx0JRMsVpHGikSrGMD4DIFYYyfeV4BmqsxaafmZe5RL9-BPKwK_xl23Lxu9bWioJraVfGOkOmhLBbAtv8td';
+const AARAV_AVATAR_URL = '/images/avatar_app.jpg';
 
 const LANGUAGES = [
   { code: 'hi-IN', label: 'Hindi', name: 'हिन्दी', mmCode: 'hi' },

@@ -19,8 +19,7 @@ interface ProfilePageProps {
   onNavigate: (view: AppView) => void;
 }
 
-const DEFAULT_AVATAR_URL =
-  'https://lh3.googleusercontent.com/aida/ALJJyrBrMbewl8d13KLhXfDyoXQwiyR8HBxrU4G112AEnHM_rXdTCkncThPKJfSp-4UXfWyPxDVXeKgujJ65x4jzcvyPOm2vbTPussy24-E8uCrLZIkWOSQ9BYZK3TWWvbknkAlo7D8loFUSfdfR7ZKSEH4-WIrjx4r3i8A0BvXPdoNpvhEk4AgvDJ5dHW4Hhv4UHoyaZg7GH9nTorhrIU6hVM6NtJ74FXoE6nWsLRusWMFdKycHTdiS82Jetsei33Uk0F8TIqrT0m6j';
+const DEFAULT_AVATAR_URL = '/images/avatar_app.jpg';
 
 const LANG_OPTIONS = [
   { code: 'hi-IN', label: 'Hindi (हिन्दी)' },
